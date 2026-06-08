@@ -7,43 +7,74 @@ import {
   CardMedia,
   Typography,
   IconButton,
-  Box
+  Box,
 } from "@mui/material";
 import { TrashIcon, EditIcon } from "lucide-react";
 
-export default function CourseCard({ course }: { course: Course }) {
+export default function CourseCard({
+  course,
+  onEdit,
+}: {
+  course: Course;
+  onEdit: (course: Course) => void;
+}) {
   return (
-    <Card sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, boxShadow: 3, width: '100%', mb: 2 }}>
+    <Card
+      sx={{
+        display: "flex",
+        flexDirection: { xs: "column", sm: "row" },
+        boxShadow: 3,
+        width: "100%",
+        mb: 2,
+      }}
+    >
       <CardMedia
         component="img"
-        sx={{ width: { xs: '100%', sm: 200 }, height: { xs: 180, sm: 'auto' }, objectFit: 'cover' }}
+        sx={{
+          width: { xs: "100%", sm: 200 },
+          height: { xs: 180, sm: "auto" },
+          objectFit: "cover",
+        }}
         image={course.iconUrl}
         alt={course.description}
       />
-      <Box sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
+      <Box sx={{ display: "flex", flexDirection: "column", flexGrow: 1 }}>
         <CardContent sx={{ flexGrow: 1 }}>
           <Typography gutterBottom variant="h6" component="h2">
             {course.description}
           </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{
-            display: '-webkit-box',
-            WebkitLineClamp: 2,
-            WebkitBoxOrient: 'vertical',
-            overflow: 'hidden',
-            mb: 2
-          }}>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{
+              display: "-webkit-box",
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: "vertical",
+              overflow: "hidden",
+              mb: 2,
+            }}
+          >
             {course.longDescription}
           </Typography>
           <Typography variant="caption" color="primary" fontWeight="bold">
             {course.lessonsCount} Lessons
           </Typography>
         </CardContent>
-        <CardActions sx={{ justifyContent: 'space-between', px: 2, pb: 2 }}>
+        <CardActions sx={{ justifyContent: "space-between", px: 2, pb: 2 }}>
           <Box>
-            <Button size="small" variant="outlined" color="primary" sx={{ mr: 1 }}>
+            <Button
+              size="small"
+              variant="outlined"
+              color="primary"
+              sx={{ mr: 1 }}
+            >
               View
             </Button>
-            <IconButton size="small" color="primary">
+            <IconButton
+              size="small"
+              color="primary"
+              onClick={() => onEdit(course)}
+            >
               <EditIcon size={18} />
             </IconButton>
           </Box>
