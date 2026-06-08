@@ -15,17 +15,15 @@ const firebaseConfig: FirebaseOptions = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
 };
-// ... imports
+
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 
-// Initialize Auth first
 const auth = getAuth(app);
 
-if (process.env.NODE_ENV === "development") {
-  connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
-}
+// if (process.env.NODE_ENV === "development") {
+//   connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+// }
 
-// Initialize other services
 const db = getFirestore(app);
 const functions = getFunctions(app);
 
