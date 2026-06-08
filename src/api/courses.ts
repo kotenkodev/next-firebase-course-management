@@ -10,7 +10,7 @@ import {
   orderBy,
   collectionGroup,
 } from "firebase/firestore";
-import { firebase as db } from "../config/firebaseConfig";
+import { db } from "../config/firebaseConfig";
 import { COURSES, findLessonsForCourse } from "../data/db-data";
 import { Course } from "@/types/course";
 import { convertSnaps } from "@/data/db-utils";
