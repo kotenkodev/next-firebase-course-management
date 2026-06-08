@@ -72,9 +72,9 @@ export default function HomePage() {
 
         <Box sx={{ mt: 4 }}>
           {tabValue === 0 && (
-            <Grid container spacing={4}>
+            <Grid container spacing={4} justifyContent="center">
               {beginnerCourses.map((course) => (
-                <Grid item key={course.id} xs={12} sm={6} md={4}>
+                <Grid item key={course.id} xs={12} sm={6} md={4} sx={{ display: 'flex' }}>
                   <CourseCard course={course} />
                 </Grid>
               ))}
@@ -89,9 +89,9 @@ export default function HomePage() {
           )}
 
           {tabValue === 1 && (
-            <Grid container spacing={4}>
+            <Grid container spacing={4} justifyContent="center">
               {advancedCourses.map((course) => (
-                <Grid item key={course.id} xs={12} sm={6} md={4}>
+                <Grid item key={course.id} xs={12} sm={6} md={4} sx={{ display: 'flex' }}>
                   <CourseCard course={course} />
                 </Grid>
               ))}
