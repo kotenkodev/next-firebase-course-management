@@ -63,7 +63,12 @@ export default function Home() {
   const onReadCollection = async () => {
     try {
       const coursesRef = collection(db, "courses");
-      const q = query(coursesRef);
+      const q = query(
+        coursesRef,
+        where("seqNo", "<=", 20),
+        where("url", "==", "angular-forms-course"),
+        orderBy("seqNo"),
+      );
 
       const querySnapshot = await getDocs(q);
       querySnapshot.forEach((doc) => {
@@ -76,7 +81,10 @@ export default function Home() {
 
   const onReadCollectionGroup = async () => {
     try {
-      const lessonsQuery = query(collectionGroup(db, "lessons"));
+      const lessonsQuery = query(
+        collectionGroup(db, "lessons"),
+        where("seqNo", "==", 1),
+      );
       const querySnapshot = await getDocs(lessonsQuery);
       querySnapshot.forEach((doc) => {
         console.log(doc.id, " => ", doc.data());
