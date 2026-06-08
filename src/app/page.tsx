@@ -1,39 +1,40 @@
 "use client";
 
-import {
-  collection,
-  addDoc,
-  doc,
+import { 
+  collection, 
+  addDoc, 
+  doc, 
   onSnapshot,
-  getDoc,
-  getDocs,
-  query,
-  where,
-  orderBy,
-  collectionGroup,
+  getDoc, 
+  getDocs, 
+  query, 
+  where, 
+  orderBy, 
+  collectionGroup 
 } from "firebase/firestore";
 import { firebase as db } from "./config/firebaseConfig";
 import { COURSES, findLessonsForCourse } from "./data/db-data";
 
 export default function Home() {
+
   const removeId = (data: any) => {
     const newData: any = { ...data };
     delete newData.id;
     return newData;
-  };
+  }
 
   const uploadData = async () => {
     try {
       const coursesCollection = collection(db, "courses");
-
+      
       for (const course of Object.values(COURSES) as any[]) {
         const newCourse = removeId(course);
         console.log(`Uploading course ${course["description"]}`);
         const courseRef = await addDoc(coursesCollection, newCourse);
-
+        
         const lessonsCollection = collection(courseRef, "lessons");
         const courseLessons = findLessonsForCourse(course["id"]);
-
+        
         for (const lesson of courseLessons) {
           const newLesson = removeId(lesson);
           delete newLesson.courseId;
@@ -50,7 +51,7 @@ export default function Home() {
   const onReadDoc = async () => {
     try {
       const docRef = doc(db, "courses/4QilEJI86ycfjX8mwh1W");
-
+      
       // Real-time listener
       onSnapshot(docRef, (docSnap) => {
         if (docSnap.exists()) {
@@ -70,7 +71,7 @@ export default function Home() {
     } catch (error) {
       console.error("Error reading document:", error);
     }
-  };
+  }
 
   const onReadCollection = async () => {
     try {
@@ -79,7 +80,7 @@ export default function Home() {
         coursesRef,
         where("seqNo", "<=", 20),
         where("url", "==", "angular-forms-course"),
-        orderBy("seqNo"),
+        orderBy("seqNo")
       );
 
       const querySnapshot = await getDocs(q);
@@ -89,13 +90,13 @@ export default function Home() {
     } catch (error) {
       console.error("Error reading collection:", error);
     }
-  };
+  }
 
   const onReadCollectionGroup = async () => {
     try {
       const lessonsQuery = query(
-        collectionGroup(db, "lessons"),
-        where("seqNo", "==", 1),
+        collectionGroup(db, "lessons"), 
+        where("seqNo", "==", 1)
       );
       const querySnapshot = await getDocs(lessonsQuery);
       querySnapshot.forEach((doc) => {
@@ -104,37 +105,35 @@ export default function Home() {
     } catch (error) {
       console.error("Error reading collection group:", error);
     }
-  };
+  }
 
   return (
     <main className="min-h-screen p-24 flex flex-col items-center justify-center gap-6 bg-gray-50">
-      <h1 className="text-3xl font-bold mb-4 text-gray-800">
-        Firestore Course Manager
-      </h1>
-
+      <h1 className="text-3xl font-bold mb-4 text-gray-800">Firestore Course Manager</h1>
+      
       <div className="flex flex-wrap justify-center gap-4 max-w-2xl">
-        <button
+        <button 
           className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg shadow-md transition-colors"
           onClick={uploadData}
         >
           Upload Data
         </button>
-
-        <button
+        
+        <button 
           className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg shadow-md transition-colors"
           onClick={onReadDoc}
         >
           Read Single Doc
         </button>
-
-        <button
+        
+        <button 
           className="px-6 py-3 bg-amber-600 hover:bg-amber-700 text-white font-medium rounded-lg shadow-md transition-colors"
           onClick={onReadCollection}
         >
           Read Collection
         </button>
-
-        <button
+        
+        <button 
           className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg shadow-md transition-colors"
           onClick={onReadCollectionGroup}
         >
