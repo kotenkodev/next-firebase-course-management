@@ -70,39 +70,31 @@ export default function HomePage() {
           </Tabs>
         </Box>
 
-        <Box sx={{ mt: 4 }}>
+        <Box sx={{ mt: 4, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           {tabValue === 0 && (
-            <Grid container spacing={4} justifyContent="center">
+            <Box sx={{ width: '100%', maxWidth: 800 }}>
               {beginnerCourses.map((course) => (
-                <Grid item key={course.id} xs={12} sm={6} md={4} sx={{ display: 'flex' }}>
-                  <CourseCard course={course} />
-                </Grid>
+                <CourseCard key={course.id} course={course} />
               ))}
               {beginnerCourses.length === 0 && (
-                <Grid item xs={12}>
-                  <Typography variant="body1" color="text.secondary" align="center">
-                    No beginner courses available yet.
-                  </Typography>
-                </Grid>
+                <Typography variant="body1" color="text.secondary" align="center">
+                  No beginner courses available yet.
+                </Typography>
               )}
-            </Grid>
+            </Box>
           )}
 
           {tabValue === 1 && (
-            <Grid container spacing={4} justifyContent="center">
+            <Box sx={{ width: '100%', maxWidth: 800 }}>
               {advancedCourses.map((course) => (
-                <Grid item key={course.id} xs={12} sm={6} md={4} sx={{ display: 'flex' }}>
-                  <CourseCard course={course} />
-                </Grid>
+                <CourseCard key={course.id} course={course} />
               ))}
               {advancedCourses.length === 0 && (
-                <Grid item xs={12}>
-                  <Typography variant="body1" color="text.secondary" align="center">
-                    No advanced courses available yet.
-                  </Typography>
-                </Grid>
+                <Typography variant="body1" color="text.secondary" align="center">
+                  No advanced courses available yet.
+                </Typography>
               )}
-            </Grid>
+            </Box>
           )}
         </Box>
       </Box>
