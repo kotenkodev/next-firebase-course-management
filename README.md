@@ -1,1 +1,1 @@
-firebase emulators:start
+firebase emulators:start --only firestore --import test-data

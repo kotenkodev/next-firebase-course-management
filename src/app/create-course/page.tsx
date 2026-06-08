@@ -192,7 +192,6 @@ export default function CreateCoursePage() {
             fullWidth
             name="url"
             label="Course URL"
-            type="url"
             value={formData.url}
             onChange={handleInputChange}
             error={!!errors.url}

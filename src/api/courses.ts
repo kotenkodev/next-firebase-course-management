@@ -1,3 +1,5 @@
+"use server";
+
 import {
   collection,
   addDoc,
@@ -13,11 +15,14 @@ import {
   updateDoc,
   limit,
   deleteDoc,
+  writeBatch,
+  startAfter,
 } from "firebase/firestore";
 import { db } from "../config/firebaseConfig";
 import { COURSES, findLessonsForCourse } from "../data/db-data";
 import { Course } from "@/types/course";
 import { convertSnaps } from "@/data/db-utils";
+import { Lesson } from "@/types/lesson";
 
 const removeId = (data: Record<string, unknown>) => {
   const newData = { ...data };
@@ -169,12 +174,70 @@ export const updateCourse = async (
   }
 };
 
-export const deleteCourse = async (courseId: string) => {
+export const deleteCourse = async (courseId: string): Promise<void> => {
   try {
+    const batch = writeBatch(db);
+
     const courseRef = doc(db, "courses", courseId);
-    await deleteDoc(courseRef);
+
+    const lessonsCollectionRef = collection(db, "courses", courseId, "lessons");
+    const lessonsSnapshot = await getDocs(lessonsCollectionRef);
+
+    lessonsSnapshot.forEach((lessonDoc) => {
+      batch.delete(lessonDoc.ref);
+    });
+
+    batch.delete(courseRef);
+
+    await batch.commit();
+    console.log(
+      `Course ${courseId} and its child documents successfully deleted.`,
+    );
   } catch (error) {
-    console.error("Error deleting course:", error);
+    console.error("Error deleting course and children:", error);
+    throw error;
+  }
+};
+
+export const findCourseByUrl = async (url: string): Promise<Course | null> => {
+  try {
+    const coursesRef = collection(db, "courses");
+
+    const coursesQuery = query(coursesRef, where("url", "==", url), limit(1));
+    const querySnapshot = await getDocs(coursesQuery);
+
+    if (querySnapshot.empty) {
+      console.log(`No course found with url: ${url}`);
+      return null;
+    }
+
+    return convertSnaps<Course>(querySnapshot.docs)[0];
+  } catch (error) {
+    console.error("Error finding course by URL:", error);
+    throw error;
+  }
+};
+
+export const findLessonsByCourseId = async (
+  courseId: string,
+  sortOrder: "asc" | "desc" = "asc",
+  pageNumber = 0,
+  pageSize = 3,
+) => {
+  try {
+    const lessonsRef = collection(db, "courses", courseId, "lessons");
+
+    const lessonsQuery = query(
+      lessonsRef,
+      orderBy("seqNo", sortOrder),
+      limit(pageSize),
+      startAfter(pageNumber * pageSize),
+    );
+    const querySnapshot = await getDocs(lessonsQuery);
+
+    return convertSnaps<Lesson>(querySnapshot.docs);
+  } catch (error) {
+    console.error("Error finding lessons for course:", error);
     throw error;
   }
 };

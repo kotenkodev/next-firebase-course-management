@@ -10,6 +10,7 @@ import {
   Box,
 } from "@mui/material";
 import { TrashIcon, EditIcon } from "lucide-react";
+import Link from "next/link";
 
 export default function CourseCard({
   course,
@@ -18,7 +19,7 @@ export default function CourseCard({
 }: {
   course: Course;
   onEdit: (course: Course) => void;
-  onDelete: (course: Course) => void;
+  onDelete: (courseId: string) => void;
 }) {
   return (
     <Card
@@ -70,7 +71,7 @@ export default function CourseCard({
               color="primary"
               sx={{ mr: 1 }}
             >
-              View
+              <Link href={`/courses/${course.url}`}>View</Link>
             </Button>
             <IconButton
               size="small"
