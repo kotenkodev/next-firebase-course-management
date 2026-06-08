@@ -12,6 +12,7 @@ import {
   setDoc,
   updateDoc,
   limit,
+  deleteDoc,
 } from "firebase/firestore";
 import { db } from "../config/firebaseConfig";
 import { COURSES, findLessonsForCourse } from "../data/db-data";
@@ -168,3 +169,12 @@ export const updateCourse = async (
   }
 };
 
+export const deleteCourse = async (courseId: string) => {
+  try {
+    const courseRef = doc(db, "courses", courseId);
+    await deleteDoc(courseRef);
+  } catch (error) {
+    console.error("Error deleting course:", error);
+    throw error;
+  }
+};

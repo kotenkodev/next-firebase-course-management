@@ -45,7 +45,8 @@ export default function EditCourse({
   const validate = (): boolean => {
     const newErrors: FormErrors = {};
 
-    if (!formData.description.trim()) newErrors.description = "Title is required";
+    if (!formData.description.trim())
+      newErrors.description = "Title is required";
     if (!formData.longDescription.trim())
       newErrors.longDescription = "Description is required";
 

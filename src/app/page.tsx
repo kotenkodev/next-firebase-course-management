@@ -1,6 +1,6 @@
 "use client";
 
-import { loadCoursesByCategory } from "@/api/courses";
+import { deleteCourse, loadCoursesByCategory } from "@/api/courses";
 import CourseCard from "@/components/CourseCard";
 import EditCourse from "@/components/EditCourse";
 import { Course } from "@/types/course";
@@ -23,6 +23,7 @@ export default function HomePage() {
   const [advancedCourses, setAdvancedCourses] = useState<Course[]>([]);
   const [tabValue, setTabValue] = useState(0);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
     setTabValue(newValue);
@@ -30,6 +31,7 @@ export default function HomePage() {
 
   const reloadCourses = async () => {
     try {
+      setLoading(true);
       const courses = await loadCoursesByCategory("BEGINNER");
       setBeginnerCourses(courses);
 
@@ -37,6 +39,8 @@ export default function HomePage() {
       setAdvancedCourses(advanced);
     } catch (error) {
       console.error("Error loading courses:", error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -44,14 +48,46 @@ export default function HomePage() {
     reloadCourses();
   }, []);
 
+  async function handleDelete(courseId: string): Promise<void> {
+    try {
+      await deleteCourse(courseId);
+
+      reloadCourses();
+    } catch (error) {
+      console.error("Error deleting course:", error);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <Container maxWidth="lg" sx={{ py: 6 }}>
+        <Typography variant="h5" component="h1" align="center">
+          Loading courses...
+        </Typography>
+      </Container>
+    );
+  }
+
   return (
     <Container maxWidth="lg" sx={{ py: 6 }}>
-      <Dialog open={!!selectedCourse} onClose={() => setSelectedCourse(null)}>
+      <Dialog
+        open={!!selectedCourse}
+        onClose={() => setSelectedCourse(null)}
+        sx={{
+          "& .MuiDialog-paper": {
+            width: "80vw",
+            m: 2,
+          },
+        }}
+      >
         {selectedCourse && (
           <EditCourse
             course={selectedCourse}
             onClose={() => setSelectedCourse(null)}
             onUpdated={reloadCourses}
+            onDelete={reloadCourses}
           />
         )}
       </Dialog>
@@ -109,6 +145,7 @@ export default function HomePage() {
                   key={course.id}
                   course={course}
                   onEdit={setSelectedCourse}
+                  onDelete={handleDelete}
                 />
               ))}
               {beginnerCourses.length === 0 && (
@@ -130,6 +167,7 @@ export default function HomePage() {
                   key={course.id}
                   course={course}
                   onEdit={setSelectedCourse}
+                  onDelete={handleDelete}
                 />
               ))}
               {advancedCourses.length === 0 && (

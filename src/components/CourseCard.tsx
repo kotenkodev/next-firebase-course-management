@@ -14,9 +14,11 @@ import { TrashIcon, EditIcon } from "lucide-react";
 export default function CourseCard({
   course,
   onEdit,
+  onDelete,
 }: {
   course: Course;
   onEdit: (course: Course) => void;
+  onDelete: (course: Course) => void;
 }) {
   return (
     <Card
@@ -78,7 +80,11 @@ export default function CourseCard({
               <EditIcon size={18} />
             </IconButton>
           </Box>
-          <IconButton size="small" color="error">
+          <IconButton
+            size="small"
+            color="error"
+            onClick={() => onDelete(course.id)}
+          >
             <TrashIcon size={18} />
           </IconButton>
         </CardActions>
