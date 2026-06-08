@@ -4,6 +4,7 @@ import {
   collection,
   addDoc,
   doc,
+  onSnapshot,
   getDoc,
   getDocs,
   query,
@@ -49,11 +50,22 @@ export default function Home() {
   const onReadDoc = async () => {
     try {
       const docRef = doc(db, "courses/4QilEJI86ycfjX8mwh1W");
+
+      // Real-time listener
+      onSnapshot(docRef, (docSnap) => {
+        if (docSnap.exists()) {
+          console.log("[onSnapshot] Document data:", docSnap.data());
+        } else {
+          console.log("[onSnapshot] No such document!");
+        }
+      });
+
+      // One-time fetch
       const docSnap = await getDoc(docRef);
       if (docSnap.exists()) {
-        console.log("Document data:", docSnap.data());
+        console.log("[getDoc] Document data:", docSnap.data());
       } else {
-        console.log("No such document!");
+        console.log("[getDoc] No such document!");
       }
     } catch (error) {
       console.error("Error reading document:", error);
