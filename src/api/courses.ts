@@ -9,14 +9,17 @@ import {
   where,
   orderBy,
   collectionGroup,
+  setDoc,
+  updateDoc,
+  limit,
 } from "firebase/firestore";
 import { db } from "../config/firebaseConfig";
 import { COURSES, findLessonsForCourse } from "../data/db-data";
 import { Course } from "@/types/course";
 import { convertSnaps } from "@/data/db-utils";
 
-const removeId = (data: any) => {
-  const newData: any = { ...data };
+const removeId = (data: Record<string, unknown>) => {
+  const newData = { ...data };
   delete newData.id;
   return newData;
 };
@@ -25,16 +28,18 @@ export const uploadData = async () => {
   try {
     const coursesCollection = collection(db, "courses");
 
-    for (const course of Object.values(COURSES) as any[]) {
-      const newCourse = removeId(course);
-      console.log(`Uploading course ${course["description"]}`);
+    for (const course of Object.values(COURSES)) {
+      const newCourse = removeId(course as unknown as Record<string, unknown>);
+      console.log(`Uploading course ${newCourse["description"]}`);
       const courseRef = await addDoc(coursesCollection, newCourse);
 
       const lessonsCollection = collection(courseRef, "lessons");
-      const courseLessons = findLessonsForCourse(course["id"]);
+      const courseLessons = findLessonsForCourse(course["id"] as string);
 
       for (const lesson of courseLessons) {
-        const newLesson = removeId(lesson);
+        const newLesson = removeId(
+          lesson as unknown as Record<string, unknown>,
+        );
         delete newLesson.courseId;
         await addDoc(lessonsCollection, newLesson);
       }
@@ -124,3 +129,42 @@ export const loadCoursesByCategory = async (
     return [];
   }
 };
+
+export const createCourse = async (
+  newCourse: Partial<Course>,
+  courseId?: string,
+) => {
+  const coursesRef = collection(db, "courses");
+  const q = query(coursesRef, orderBy("seqNo", "desc"), limit(1));
+  const snapshot = await getDocs(q);
+
+  const lastCourse = snapshot.docs[0]?.data() as Course | undefined;
+  const lastCourseSeqNo = lastCourse?.seqNo ?? 0;
+
+  const courseData = {
+    ...newCourse,
+    seqNo: lastCourseSeqNo + 1,
+  };
+
+  if (courseId) {
+    await setDoc(doc(db, "courses", courseId), courseData);
+    return { id: courseId, ...courseData };
+  } else {
+    const docRef = await addDoc(coursesRef, courseData);
+    return { id: docRef.id, ...courseData };
+  }
+};
+
+export const updateCourse = async (
+  courseId: string,
+  changes: Partial<Course>,
+) => {
+  try {
+    const courseRef = doc(db, "courses", courseId);
+    await updateDoc(courseRef, changes);
+  } catch (error) {
+    console.error("Error updating course:", error);
+    throw error;
+  }
+};
+
