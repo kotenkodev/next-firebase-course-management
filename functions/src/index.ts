@@ -1,9 +1,12 @@
 import { setGlobalOptions } from "firebase-functions/v2";
 import { onRequest } from "firebase-functions/v2/https";
-import { onDocumentCreated } from "firebase-functions/v2/firestore";
+import {
+  onDocumentCreated,
+  onDocumentDeleted,
+  onDocumentUpdated,
+} from "firebase-functions/v2/firestore";
 import * as logger from "firebase-functions/logger";
-import { db } from "./init";
-import { FieldValue } from "firebase-admin/firestore";
+import { createUserApp } from "./create-user.js";
 
 setGlobalOptions({ maxInstances: 10 });
 
@@ -12,30 +15,44 @@ export const helloWorld = onRequest((request, response) => {
   response.send("Hello from Firebase!");
 });
 
+export const createUser = onRequest(createUserApp);
+
 export const onAddCourseUpdatePromoCounter = onDocumentCreated(
   {
     document: "courses/{courseId}",
-    timeoutSeconds: 540,
+    timeoutSeconds: 300,
     memory: "128MiB",
   },
   async (event) => {
-    const courseId = event.params.courseId;
-    const snap = event.data;
+    const { updatePromoCounter } =
+      await import("./promotions-counter/on-add-course.js");
 
-    logger.debug(`Running add course trigger for courseId: ${courseId}`);
+    await updatePromoCounter(event);
+  },
+);
 
-    if (!snap) {
-      logger.debug("No snapshot data found. Skipping.");
-      return;
-    }
+export const onDeleteCourseUpdatePromoCounter = onDocumentDeleted(
+  {
+    document: "courses/{courseId}",
+    timeoutSeconds: 300,
+    memory: "128MiB",
+  },
+  async (event) => {
+    const { decreasePromoCounter } =
+      await import("./promotions-counter/on-delete-course.js");
+    await decreasePromoCounter(event);
+  },
+);
 
-    const course = snap.data();
-
-    if (course.promo) {
-      return db
-        .doc("courses/stats")
-        .set({ totalPromo: FieldValue.increment(1) }, { merge: true });
-    }
-    return null;
+export const onUpdateCourseUpdatePromoCounter = onDocumentUpdated(
+  {
+    document: "courses/{courseId}",
+    timeoutSeconds: 300,
+    memory: "128MiB",
+  },
+  async (event) => {
+    const { updatePromoCounterOnEdit } =
+      await import("./promotions-counter/on-update-course.js");
+    await updatePromoCounterOnEdit(event);
   },
 );
