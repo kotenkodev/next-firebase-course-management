@@ -9,8 +9,9 @@ service cloud.firestore {
             request.auth.token.admin == true;
      }
 
+     // Fixed: Safely check if the user is logged in
      function isAuthenticated() {
-        return request.auth.uid != null;
+        return request.auth != null;
      }
 
      function isKnownUser() {
@@ -44,9 +45,8 @@ service cloud.firestore {
 
      match /{path=**}/lessons/{lessonId} {
         allow read: if isKnownUser();
+        allow delete: if isAdmin();
      }
 
-
   }
-
 }

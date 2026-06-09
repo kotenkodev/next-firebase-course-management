@@ -12,7 +12,6 @@ import {
   setDoc,
   updateDoc,
   limit,
-  deleteDoc,
   writeBatch,
   startAfter,
 } from "firebase/firestore";
