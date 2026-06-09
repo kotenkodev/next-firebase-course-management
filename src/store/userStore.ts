@@ -1,5 +1,7 @@
 import { create } from "zustand";
 import { devtools, persist } from "zustand/middleware";
+import { auth } from "@/config/firebaseConfig";
+import { signOut } from "firebase/auth";
 
 interface User {
   idToken: string;
@@ -20,7 +22,15 @@ export const useUserStore = create<UserState>()(
         isLoggedIn: false,
         user: null,
         setUser: (user) => set({ user, isLoggedIn: !!user }, false, "setUser"),
-        logout: () => set({ user: null, isLoggedIn: false }, false, "logout"),
+        logout: () => {
+          try {
+            signOut(auth).then(() => {
+              set({ user: null, isLoggedIn: false }, false, "logout");
+            });
+          } catch (error) {
+            console.error("Error during logout:", error);
+          }
+        },
       }),
       {
         name: "user-auth-storage",

@@ -11,8 +11,10 @@ import {
   Toolbar,
   Typography,
 } from "@mui/material";
+import { useRouter } from "next/navigation";
 
 export default function Header() {
+  const router = useRouter();
   const pictureUrl = useUserStore((state) => state.user?.pictureUrl);
   const isLoggedIn = useUserStore((state) => state.isLoggedIn);
   const logout = useUserStore((state) => state.logout);
@@ -61,6 +63,7 @@ export default function Header() {
                 onClick={(e) => {
                   e.preventDefault();
                   logout();
+                  router.push("/login");
                 }}
                 sx={{
                   color: "text.secondary",
