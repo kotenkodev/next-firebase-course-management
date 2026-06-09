@@ -20,9 +20,9 @@ const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 
 const auth = getAuth(app);
 
-// if (process.env.NODE_ENV === "development") {
-//   connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
-// }
+if (process.env.NODE_ENV === "development") {
+  connectAuthEmulator(auth, "http://127.0.0.1:9099");
+}
 
 const db = getFirestore(app);
 const functions = getFunctions(app);
