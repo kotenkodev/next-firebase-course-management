@@ -29,10 +29,12 @@ export default function CoursePage() {
 
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [course, setCourse] = useState<Course | null>(null);
-  const [pageNumber, setPageNumber] = useState(1);
-  const [pageSize, setPageSize] = useState(3);
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
-  const [lastPageLoaded, setLastPageLoaded] = useState(1);
+
+  const pageNumber = 0;
+  const pageSize = 3;
+  const sortOrder = "asc";
+
+  const [lastPageLoaded, setLastPageLoaded] = useState(0);
 
   useEffect(() => {
     const fetchData = async () => {
