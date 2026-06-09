@@ -24,7 +24,8 @@ import { useEffect, useState } from "react";
 import { AuthGuard } from "@/components/AuthGuard";
 
 export default function CoursePage() {
-  const { url } = useParams();
+  const params = useParams();
+  const url = typeof params.url === "string" ? params.url : "";
 
   const [isPageLoading, setIsPageLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -52,6 +53,8 @@ export default function CoursePage() {
             pageSize,
           );
           setCourse(fetchedCourse);
+          console.log(fetchedCourse);
+
           setLessons(rows || []);
         }
       } catch (error) {
