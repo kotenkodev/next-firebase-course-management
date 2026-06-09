@@ -1,6 +1,6 @@
 "use client";
 
-import { deleteCourse, loadCoursesByCategory } from "@/api/courses";
+import { deleteCourse, loadCoursesByCategory } from "@/actions/courses";
 import CourseCard from "@/components/CourseCard";
 import EditCourse from "@/components/EditCourse";
 import { Course } from "@/types/course";
@@ -13,6 +13,7 @@ import {
   Container,
   Fab,
   Dialog,
+  CircularProgress,
 } from "@mui/material";
 import { PlusIcon } from "lucide-react";
 import Link from "next/link";
@@ -64,7 +65,7 @@ export default function HomePage() {
     return (
       <Container maxWidth="lg" sx={{ py: 6 }}>
         <Typography variant="h5" component="h1" align="center">
-          Loading courses...
+          <CircularProgress />
         </Typography>
       </Container>
     );

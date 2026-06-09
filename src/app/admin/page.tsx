@@ -5,7 +5,7 @@ import {
   onReadCollectionGroup,
   onReadDoc,
   uploadData,
-} from "../../api/courses";
+} from "../../actions/courses";
 
 export default function AdminPage() {
   return (

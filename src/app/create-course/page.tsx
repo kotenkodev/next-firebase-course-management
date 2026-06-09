@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ChangeEvent } from "react";
 import type { SelectChangeEvent } from "@mui/material/Select";
 import { Timestamp } from "firebase/firestore";
-import { createCourse } from "@/api/courses";
+import { createCourse } from "@/actions/courses";
 
 import FileUploadButton from "@/components/FileUploadButton";
 

@@ -1,4 +1,4 @@
-import { updateCourse } from "@/api/courses";
+import { updateCourse } from "@/actions/courses";
 import { Course } from "@/types/course";
 import {
   Box,

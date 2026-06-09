@@ -1,4 +1,8 @@
-import { findCourseByUrl, findLessonsByCourseId } from "@/api/courses";
+"use client";
+
+import { findCourseByUrl, findLessonsByCourseId } from "@/actions/courses";
+import { Lesson } from "@/types/lesson";
+import { Course } from "@/types/course";
 import {
   Box,
   Button,
@@ -11,34 +15,89 @@ import {
   TableHead,
   TableRow,
   Typography,
+  CircularProgress,
 } from "@mui/material";
 import Image from "next/image";
+import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
-export default async function CoursePage({
-  params,
-  searchParams,
-}: {
-  params: { url: string };
-  searchParams: {
-    sortOrder: "asc" | "desc";
-    pageNumber?: string;
-    pageSize?: string;
-  };
-}) {
-  const { url } = await params;
-  const { sortOrder, pageNumber, pageSize } = await searchParams;
-  console.log(url);
+export default function CoursePage() {
+  const { url } = useParams();
 
-  const course = await findCourseByUrl(url);
-  console.log(course);
+  const [isPageLoading, setIsPageLoading] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
 
-  const rows = await findLessonsByCourseId(
-    course!.id,
-    sortOrder,
-    parseInt(pageNumber),
-    parseInt(pageSize),
-  );
-  console.log(rows);
+  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [course, setCourse] = useState<Course | null>(null);
+  const [pageNumber, setPageNumber] = useState(1);
+  const [pageSize, setPageSize] = useState(3);
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const [lastPageLoaded, setLastPageLoaded] = useState(1);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setIsPageLoading(true);
+        const fetchedCourse = await findCourseByUrl(url);
+
+        if (fetchedCourse) {
+          const rows = await findLessonsByCourseId(
+            fetchedCourse.id,
+            sortOrder,
+            pageNumber,
+            pageSize,
+          );
+          setCourse(fetchedCourse);
+          setLessons(rows || []);
+        }
+      } catch (error) {
+        console.error("Error fetching course data:", error);
+      } finally {
+        setIsPageLoading(false);
+      }
+    };
+    fetchData();
+  }, [pageNumber, pageSize, sortOrder, url]);
+
+  async function handleLoadMore(
+    event: React.MouseEvent<HTMLButtonElement>,
+  ): Promise<void> {
+    if (!course) return;
+
+    setIsLoadingMore(true);
+    setLastPageLoaded((prev) => prev + 1);
+
+    try {
+      const moreLessons = await findLessonsByCourseId(
+        course.id,
+        sortOrder,
+        lastPageLoaded + 1,
+        pageSize,
+      );
+      setLessons((prev) => [...prev, ...moreLessons]);
+    } catch (error) {
+      console.error("Error fetching more lessons:", error);
+    } finally {
+      setIsLoadingMore(false);
+    }
+  }
+
+  if (isPageLoading) {
+    return (
+      <Container maxWidth={false} disableGutters>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            my: 8,
+          }}
+        >
+          <CircularProgress />
+        </Box>
+      </Container>
+    );
+  }
 
   if (!course) {
     return (
@@ -77,6 +136,7 @@ export default async function CoursePage({
       >
         <Typography variant="h5">{course.description}</Typography>
         <Image
+          loading="eager"
           src={course.iconUrl}
           alt={course.description}
           width={300}
@@ -91,33 +151,46 @@ export default async function CoursePage({
           alignItems: "center",
         }}
       >
-        <TableContainer component={Paper}>
-          <Table sx={{ minWidth: 650 }} aria-label="simple table">
-            <TableHead>
-              <TableRow>
-                <TableCell>#</TableCell>
-                <TableCell align="left">Description</TableCell>
-                <TableCell align="left">Duration</TableCell>
-              </TableRow>
-            </TableHead>
-
-            <TableBody>
-              {rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-                >
-                  <TableCell component="th" scope="row">
-                    {row.id}
-                  </TableCell>
-                  <TableCell align="left">{row.description}</TableCell>
-                  <TableCell align="left">{row.duration}</TableCell>
+        {lessons.length === 0 ? (
+          <Typography sx={{ my: 4 }}>
+            No lessons found for this course yet.
+          </Typography>
+        ) : (
+          <TableContainer component={Paper}>
+            <Table sx={{ minWidth: 650 }} aria-label="simple table">
+              <TableHead>
+                <TableRow>
+                  <TableCell>#</TableCell>
+                  <TableCell align="left">Description</TableCell>
+                  <TableCell align="left">Duration</TableCell>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-        <Button variant="contained">Load More</Button>
+              </TableHead>
+
+              <TableBody>
+                {lessons.map((row) => (
+                  <TableRow
+                    key={row.id}
+                    sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                  >
+                    <TableCell component="th" scope="row">
+                      {row.id}
+                    </TableCell>
+                    <TableCell align="left">{row.description}</TableCell>
+                    <TableCell align="left">{row.duration}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        )}
+
+        <Button
+          onClick={handleLoadMore}
+          variant="contained"
+          disabled={isLoadingMore}
+        >
+          {isLoadingMore ? "Loading more..." : "Load More"}
+        </Button>
       </Box>
     </Container>
   );
