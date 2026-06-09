@@ -52,7 +52,6 @@ export default function CoursePage() {
             pageSize,
           );
           setCourse(fetchedCourse);
-          console.log(fetchedCourse);
 
           setLessons(rows || []);
         }

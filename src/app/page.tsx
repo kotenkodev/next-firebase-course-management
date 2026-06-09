@@ -30,8 +30,6 @@ export default function HomePage() {
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
 
-  console.log(beginnerCourses);
-
   const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
     setTabValue(newValue);
   };
@@ -119,7 +117,7 @@ export default function HomePage() {
           {user?.roles?.admin && (
             <Button
               component={Link}
-              href="/create-course"
+              href="/admin/create-course"
               variant="contained"
               startIcon={<PlusIcon size={20} />}
               sx={{ borderRadius: 2, px: 3 }}

@@ -95,6 +95,16 @@ export default function FileUploadButton({
       </Box>
 
       {file && (
+        <Image
+          unoptimized
+          loading="eager"
+          src={file ? URL.createObjectURL(file) : url}
+          alt="Uploaded thumbnail"
+          width={300}
+          height={200}
+        />
+      )}
+      {file && (
         <Typography variant="caption" color="text.secondary" sx={{ mt: -1 }}>
           Selected: {file.name}
         </Typography>
@@ -119,3 +129,4 @@ export default function FileUploadButton({
 }
 
 import { Alert } from "@mui/material";
+import Image from "next/image";

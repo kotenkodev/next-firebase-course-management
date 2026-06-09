@@ -18,6 +18,7 @@ export default function Header() {
   const pictureUrl = useUserStore((state) => state.user?.pictureUrl);
   const isLoggedIn = useUserStore((state) => state.isLoggedIn);
   const logout = useUserStore((state) => state.logout);
+  const user = useUserStore((state) => state.user);
 
   return (
     <AppBar
@@ -45,6 +46,21 @@ export default function Header() {
           </Typography>
 
           <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+            {user?.roles?.admin && (
+              <Button
+                component={Link}
+                href="/admin/create-user"
+                sx={{
+                  color: "text.secondary",
+                  "&:hover": { color: "primary.main" },
+                  textTransform: "none",
+                  fontWeight: "medium",
+                }}
+              >
+                Add User
+              </Button>
+            )}
+
             <Button
               component={Link}
               href="/"
