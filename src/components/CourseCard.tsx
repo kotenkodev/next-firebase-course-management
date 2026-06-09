@@ -1,3 +1,4 @@
+import { useUserStore } from "@/store/userStore";
 import { Course } from "@/types/course";
 import {
   Button,
@@ -21,6 +22,7 @@ export default function CourseCard({
   onEdit: (course: Course) => void;
   onDelete: (courseId: string) => void;
 }) {
+  const user = useUserStore((state) => state.user);
   return (
     <Card
       sx={{
@@ -73,21 +75,25 @@ export default function CourseCard({
             >
               <Link href={`/courses/${course.url}`}>View</Link>
             </Button>
+            {user?.roles?.admin && (
+              <IconButton
+                size="small"
+                color="primary"
+                onClick={() => onEdit(course)}
+              >
+                <EditIcon size={18} />
+              </IconButton>
+            )}
+          </Box>
+          {user?.roles?.admin && (
             <IconButton
               size="small"
-              color="primary"
-              onClick={() => onEdit(course)}
+              color="error"
+              onClick={() => onDelete(course.id)}
             >
-              <EditIcon size={18} />
+              <TrashIcon size={18} />
             </IconButton>
-          </Box>
-          <IconButton
-            size="small"
-            color="error"
-            onClick={() => onDelete(course.id)}
-          >
-            <TrashIcon size={18} />
-          </IconButton>
+          )}
         </CardActions>
       </Box>
     </Card>

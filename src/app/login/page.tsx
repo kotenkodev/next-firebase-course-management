@@ -4,20 +4,22 @@ import { auth } from "@/config/firebaseConfig";
 import { useUserStore } from "@/store/userStore";
 import { Container, Typography } from "@mui/material";
 import { EmailAuthProvider, GoogleAuthProvider } from "firebase/auth";
-import { useRouter } from "next/navigation";
 import { useCallback, useMemo } from "react";
 import { StyledFirebaseAuth } from "react-firebaseui";
 
 export default function LoginPage() {
   const setUser = useUserStore((state) => state.setUser);
-  const router = useRouter();
 
   const onLoginSuccessful = useCallback(
     async (result: any) => {
       if (result.user) {
+        const idToken = await result.user.getIdToken();
+        const tokenResult = await result.user.getIdTokenResult();
+
         setUser({
-          idToken: await result.user.getIdToken(),
+          idToken,
           pictureUrl: result.user.photoURL,
+          roles: tokenResult.claims ?? { admin: false },
         });
 
         return false;

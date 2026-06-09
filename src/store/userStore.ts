@@ -2,10 +2,12 @@ import { create } from "zustand";
 import { devtools, persist } from "zustand/middleware";
 import { auth } from "@/config/firebaseConfig";
 import { signOut } from "firebase/auth";
+import { UserRoles } from "@/types/user-roles";
 
 interface User {
   idToken: string;
   pictureUrl: string;
+  roles: UserRoles;
 }
 
 interface UserState {
