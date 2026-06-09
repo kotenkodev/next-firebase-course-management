@@ -1,31 +1,101 @@
+"use client";
+
+import { useUserStore } from "@/store/userStore";
 import Link from "next/link";
+import {
+  AppBar,
+  Avatar,
+  Box,
+  Button,
+  Container,
+  Toolbar,
+  Typography,
+} from "@mui/material";
 
 export default function Header() {
+  const pictureUrl = useUserStore((state) => state.user?.pictureUrl);
+  const isLoggedIn = useUserStore((state) => state.isLoggedIn);
+  const logout = useUserStore((state) => state.logout);
+
   return (
-    <header className="bg-white border-b border-gray-200">
-      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16 items-center">
-          <div className="shrink-0 flex items-center">
-            <Link href="/" className="text-xl font-bold text-blue-600">
-              Course Management
-            </Link>
-          </div>
-          <div className="flex space-x-8">
-            <Link
+    <AppBar
+      position="sticky"
+      color="inherit"
+      elevation={0}
+      sx={{ borderBottom: 1, borderColor: "divider" }}
+    >
+      <Container maxWidth="lg">
+        <Toolbar
+          disableGutters
+          sx={{ justifyContent: "space-between", minHeight: 64 }}
+        >
+          <Typography
+            variant="h6"
+            component={Link}
+            href="/"
+            sx={{
+              fontWeight: "bold",
+              color: "primary.main",
+              textDecoration: "none",
+            }}
+          >
+            Course Management
+          </Typography>
+
+          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+            <Button
+              component={Link}
               href="/"
-              className="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+              sx={{
+                color: "text.secondary",
+                "&:hover": { color: "primary.main" },
+                textTransform: "none",
+                fontWeight: "medium",
+              }}
             >
               Home
-            </Link>
-            <Link
-              href="/login"
-              className="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
-            >
-              Login
-            </Link>
-          </div>
-        </div>
-      </nav>
-    </header>
+            </Button>
+
+            {isLoggedIn ? (
+              <Button
+                onClick={(e) => {
+                  e.preventDefault();
+                  logout();
+                }}
+                sx={{
+                  color: "text.secondary",
+                  "&:hover": { color: "primary.main" },
+                  textTransform: "none",
+                  fontWeight: "medium",
+                }}
+              >
+                Logout
+              </Button>
+            ) : (
+              <Button
+                component={Link}
+                href="/login"
+                sx={{
+                  color: "text.secondary",
+                  "&:hover": { color: "primary.main" },
+                  textTransform: "none",
+                  fontWeight: "medium",
+                }}
+              >
+                Login
+              </Button>
+            )}
+
+            {isLoggedIn && pictureUrl && (
+              <Avatar
+                src={pictureUrl}
+                alt="User Avatar"
+                sx={{ width: 32, height: 32, ml: 1 }}
+              />
+            )}
+          </Box>
+        </Toolbar>
+      </Container>
+    </AppBar>
   );
 }

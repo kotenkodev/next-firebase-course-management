@@ -5,7 +5,6 @@ import { CloudUploadIcon } from "lucide-react";
 export default function FileUploadButton() {
   const handleFileChange = (event) => {
     const files = event.target.files;
-    console.log(files);
   };
 
   return (
