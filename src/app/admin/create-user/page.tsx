@@ -1,12 +1,7 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import type { ChangeEvent } from "react";
-import type { SelectChangeEvent } from "@mui/material/Select";
-import { Timestamp, collection, doc } from "firebase/firestore";
-import { createCourse } from "@/actions/courses";
-import { db } from "@/config/firebaseConfig";
-import FileUploadButton from "@/components/FileUploadButton";
 import {
   TextField,
   FormControl,
@@ -24,6 +19,8 @@ import {
 } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { AuthGuard } from "@/components/AuthGuard";
+import { createUser } from "@/actions/users";
+import { useUserStore } from "@/store/userStore";
 
 type FormData = {
   admin: boolean;
@@ -33,10 +30,9 @@ type FormData = {
 
 type FormErrors = Partial<Record<keyof FormData, string>>;
 
-export default function CreateCoursePage() {
+export default function CreateUserPage() {
   const router = useRouter();
-
-  const courseId = useMemo(() => doc(collection(db, "courses")).id, []);
+  const idToken = useUserStore((state) => state.user?.idToken);
 
   const [formData, setFormData] = useState<FormData>({
     email: "",
@@ -83,6 +79,10 @@ export default function CreateCoursePage() {
     setSubmitSuccess(false);
 
     if (!validate()) return;
+    if (!idToken) {
+      setSubmitError("You must be logged in to perform this action.");
+      return;
+    }
 
     setIsSubmitting(true);
 
@@ -93,7 +93,7 @@ export default function CreateCoursePage() {
         admin: formData.admin,
       };
 
-      await createUser(userData);
+      await createUser(userData.email, userData.password, userData.admin, idToken);
       setSubmitSuccess(true);
       setFormData({
         email: "",
