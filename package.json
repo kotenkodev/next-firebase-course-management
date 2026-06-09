@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "local-dev": "firebase emulators:start --only firestore,auth,storage --import test-data --project demo-next-courses"
+    "local-dev": "firebase emulators:start --only firestore,auth,storage,functions --import test-data --project demo-next-courses"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
