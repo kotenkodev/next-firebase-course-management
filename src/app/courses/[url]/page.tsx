@@ -24,8 +24,7 @@ import { useEffect, useState } from "react";
 import { AuthGuard } from "@/components/AuthGuard";
 
 export default function CoursePage() {
-  const params = useParams();
-  const url = typeof params.url === "string" ? params.url : "";
+  const { url } = useParams();
 
   const [isPageLoading, setIsPageLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -144,6 +143,7 @@ export default function CoursePage() {
         >
           <Typography variant="h5">{course.description}</Typography>
           <Image
+            unoptimized
             loading="eager"
             src={course.iconUrl}
             alt={course.description}

@@ -23,7 +23,7 @@ export default function FileUploadButton({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files?.[0]) {
       setFile(e.target.files[0]);
-      setUrl(""); // Reset URL if a new file is selected
+      setUrl("");
     }
   };
 

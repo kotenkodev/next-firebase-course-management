@@ -39,7 +39,6 @@ type FormErrors = Partial<Record<keyof FormData, string>>;
 export default function CreateCoursePage() {
   const router = useRouter();
 
-  // Pre-generate a Firestore ID for the course so we can use it for Storage paths
   const courseId = useMemo(() => doc(collection(db, "courses")).id, []);
 
   const [formData, setFormData] = useState<FormData>({

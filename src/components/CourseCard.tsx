@@ -23,6 +23,7 @@ export default function CourseCard({
   onDelete: (courseId: string) => void;
 }) {
   const user = useUserStore((state) => state.user);
+
   return (
     <Card
       sx={{
@@ -68,12 +69,14 @@ export default function CourseCard({
         <CardActions sx={{ justifyContent: "space-between", px: 2, pb: 2 }}>
           <Box>
             <Button
+              component={Link}
+              href={`/courses/${course.url}`}
               size="small"
               variant="outlined"
               color="primary"
               sx={{ mr: 1 }}
             >
-              <Link href={`/courses/${course.url}`}>View</Link>
+              View
             </Button>
             {user?.roles?.admin && (
               <IconButton

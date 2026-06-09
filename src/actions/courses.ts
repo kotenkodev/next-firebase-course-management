@@ -59,7 +59,6 @@ export const onReadDoc = async () => {
   try {
     const docRef = doc(db, "courses/4QilEJI86ycfjX8mwh1W");
 
-    // Real-time listener
     onSnapshot(docRef, (docSnap) => {
       if (docSnap.exists()) {
         console.log("[onSnapshot] Document data:", docSnap.data());
@@ -68,7 +67,6 @@ export const onReadDoc = async () => {
       }
     });
 
-    // One-time fetch
     const docSnap = await getDoc(docRef);
     if (docSnap.exists()) {
       console.log("[getDoc] Document data:", docSnap.data());

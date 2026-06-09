@@ -16,16 +16,13 @@ export function AuthGuard({ children, adminOnly = false }: AuthGuardProps) {
   const [isAuthorized, setIsAuthorized] = useState(false);
 
   useEffect(() => {
-    // Wait for auth state to be initialized
     if (isInitialising) return;
 
-    // Check authentication
     if (!isLoggedIn) {
       router.replace("/login");
       return;
     }
 
-    // Check admin authorization if required
     if (adminOnly && !user?.roles?.admin) {
       router.replace("/");
       return;
