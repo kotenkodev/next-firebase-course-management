@@ -24,6 +24,7 @@ import {
   Alert,
 } from "@mui/material";
 import { useRouter } from "next/navigation";
+import { AuthGuard } from "@/components/AuthGuard";
 
 type FormData = {
   title: string;
@@ -112,12 +113,12 @@ export default function CreateCoursePage() {
         url: formData.url,
         categories: [formData.category],
         promo: formData.isPromotion,
-        promoStartAt: formData.startDate
-          ? Timestamp.fromDate(new Date(formData.startDate))
-          : undefined,
         seqNo: 0,
         lessonsCount: 0,
         iconUrl: "", // TODO: Handle file upload
+        ...(formData.isPromotion && {
+          promoStartAt: Timestamp.fromDate(new Date(formData.startDate)),
+        }),
       };
 
       await createCourse(courseData);
@@ -141,129 +142,133 @@ export default function CreateCoursePage() {
   };
 
   return (
-    <Container maxWidth="sm">
-      <form onSubmit={handleSubmit}>
-        <Stack spacing={3} sx={{ py: 3 }}>
-          <Typography variant="h5">Create New Course</Typography>
+    <AuthGuard adminOnly>
+      <Container maxWidth="sm">
+        <form onSubmit={handleSubmit}>
+          <Stack spacing={3} sx={{ py: 3 }}>
+            <Typography variant="h5">Create New Course</Typography>
 
-          {submitError && <Alert severity="error">{submitError}</Alert>}
-          {submitSuccess && (
-            <Alert severity="success">Course created successfully!</Alert>
-          )}
-
-          <TextField
-            fullWidth
-            name="title"
-            label="Course Title"
-            value={formData.title}
-            onChange={handleInputChange}
-            error={!!errors.title}
-            helperText={errors.title || "Enter a title for your course."}
-          />
-
-          <FormControl fullWidth>
-            <Typography variant="subtitle2" gutterBottom>
-              Course Thumbnail
-            </Typography>
-
-            <FileUploadButton />
-
-            <FormHelperText>Upload a thumbnail for your course.</FormHelperText>
-          </FormControl>
-
-          <FormControl fullWidth error={!!errors.category}>
-            <InputLabel id="category-label">Course Category</InputLabel>
-
-            <Select
-              labelId="category-label"
-              value={formData.category}
-              label="Course Category"
-              onChange={handleSelectChange}
-            >
-              <MenuItem value="BEGINNER">Beginner</MenuItem>
-              <MenuItem value="ADVANCED">Advanced</MenuItem>
-            </Select>
-            {errors.category && (
-              <FormHelperText>{errors.category}</FormHelperText>
+            {submitError && <Alert severity="error">{submitError}</Alert>}
+            {submitSuccess && (
+              <Alert severity="success">Course created successfully!</Alert>
             )}
-          </FormControl>
 
-          <TextField
-            fullWidth
-            name="url"
-            label="Course URL"
-            value={formData.url}
-            onChange={handleInputChange}
-            error={!!errors.url}
-            helperText={errors.url || "Enter the URL for your course."}
-          />
+            <TextField
+              fullWidth
+              name="title"
+              label="Course Title"
+              value={formData.title}
+              onChange={handleInputChange}
+              error={!!errors.title}
+              helperText={errors.title || "Enter a title for your course."}
+            />
 
-          <TextField
-            fullWidth
-            name="description"
-            label="Course Description"
-            value={formData.description}
-            onChange={handleInputChange}
-            error={!!errors.description}
-            helperText={
-              errors.description || "Enter a description for your course."
-            }
-            multiline
-            minRows={4}
-            inputProps={{
-              style: { resize: "vertical" },
-            }}
-            sx={{
-              "& .MuiInputBase-root": {
-                resize: "vertical",
-                overflow: "auto",
-                minHeight: "120px",
-                minWidth: "100%",
-              },
-            }}
-          />
+            <FormControl fullWidth>
+              <Typography variant="subtitle2" gutterBottom>
+                Course Thumbnail
+              </Typography>
 
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={formData.isPromotion}
-                onChange={(e) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    isPromotion: e.target.checked,
-                  }))
-                }
-              />
-            }
-            label="Is this a promotional course?"
-          />
+              <FileUploadButton />
 
-          <TextField
-            fullWidth
-            name="startDate"
-            label="Start Date"
-            type="date"
-            value={formData.startDate}
-            onChange={handleInputChange}
-            error={!!errors.startDate}
-            helperText={errors.startDate}
-            slotProps={{
-              inputLabel: {
-                shrink: true,
-              },
-            }}
-          />
+              <FormHelperText>
+                Upload a thumbnail for your course.
+              </FormHelperText>
+            </FormControl>
 
-          <Button
-            variant="contained"
-            type="submit"
-            disabled={isSubmitting}
-            size="large"
-          >
-            {isSubmitting ? "Creating..." : "Create Course"}
-          </Button>
-        </Stack>
-      </form>
-    </Container>
+            <FormControl fullWidth error={!!errors.category}>
+              <InputLabel id="category-label">Course Category</InputLabel>
+
+              <Select
+                labelId="category-label"
+                value={formData.category}
+                label="Course Category"
+                onChange={handleSelectChange}
+              >
+                <MenuItem value="BEGINNER">Beginner</MenuItem>
+                <MenuItem value="ADVANCED">Advanced</MenuItem>
+              </Select>
+              {errors.category && (
+                <FormHelperText>{errors.category}</FormHelperText>
+              )}
+            </FormControl>
+
+            <TextField
+              fullWidth
+              name="url"
+              label="Course URL"
+              value={formData.url}
+              onChange={handleInputChange}
+              error={!!errors.url}
+              helperText={errors.url || "Enter the URL for your course."}
+            />
+
+            <TextField
+              fullWidth
+              name="description"
+              label="Course Description"
+              value={formData.description}
+              onChange={handleInputChange}
+              error={!!errors.description}
+              helperText={
+                errors.description || "Enter a description for your course."
+              }
+              multiline
+              minRows={4}
+              inputProps={{
+                style: { resize: "vertical" },
+              }}
+              sx={{
+                "& .MuiInputBase-root": {
+                  resize: "vertical",
+                  overflow: "auto",
+                  minHeight: "120px",
+                  minWidth: "100%",
+                },
+              }}
+            />
+
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={formData.isPromotion}
+                  onChange={(e) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      isPromotion: e.target.checked,
+                    }))
+                  }
+                />
+              }
+              label="Is this a promotional course?"
+            />
+
+            <TextField
+              fullWidth
+              name="startDate"
+              label="Start Date"
+              type="date"
+              value={formData.startDate}
+              onChange={handleInputChange}
+              error={!!errors.startDate}
+              helperText={errors.startDate}
+              slotProps={{
+                inputLabel: {
+                  shrink: true,
+                },
+              }}
+            />
+
+            <Button
+              variant="contained"
+              type="submit"
+              disabled={isSubmitting}
+              size="large"
+            >
+              {isSubmitting ? "Creating..." : "Create Course"}
+            </Button>
+          </Stack>
+        </form>
+      </Container>
+    </AuthGuard>
   );
 }
