@@ -1,17 +1,60 @@
-import { Box, Button, Typography } from "@mui/material";
+"use client";
+
+import { storage } from "@/config/firebaseConfig";
+import { Box, Button, Typography, LinearProgress } from "@mui/material";
+import { getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
 import { CloudUploadIcon } from "lucide-react";
 import { useState } from "react";
 
-export default function FileUploadButton() {
-  const [fileName, setFileName] = useState<string | null>(null);
+interface FileUploadButtonProps {
+  courseId: string;
+  onUploadComplete: (url: string) => void;
+}
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+export default function FileUploadButton({
+  courseId,
+  onUploadComplete,
+}: FileUploadButtonProps) {
+  const [file, setFile] = useState<File | null>(null);
+  const [progress, setProgress] = useState(0);
+  const [isUploading, setIsUploading] = useState(false);
+  const [url, setUrl] = useState("");
 
-    if (file) {
-      setFileName(file.name);
-      console.log(file.name);
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files?.[0]) {
+      setFile(e.target.files[0]);
+      setUrl(""); // Reset URL if a new file is selected
     }
+  };
+
+  const handleUpload = () => {
+    if (!file || !courseId) return;
+
+    setIsUploading(true);
+    const storageRef = ref(storage, `courses/${courseId}/${file.name}`);
+    const uploadTask = uploadBytesResumable(storageRef, file);
+
+    uploadTask.on(
+      "state_changed",
+      (snapshot) => {
+        const percentage = Math.round(
+          (snapshot.bytesTransferred / snapshot.totalBytes) * 100,
+        );
+        setProgress(percentage);
+      },
+      (error) => {
+        console.error("Upload failed:", error);
+        setIsUploading(false);
+      },
+      () => {
+        getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
+          setUrl(downloadURL);
+          setProgress(0);
+          setIsUploading(false);
+          onUploadComplete(downloadURL);
+        });
+      },
+    );
   };
 
   return (
@@ -19,35 +62,60 @@ export default function FileUploadButton() {
       sx={{
         display: "flex",
         flexDirection: "column",
-        alignItems: "center",
         gap: 2,
+        width: "100%",
       }}
     >
-      <Button
-        component="label"
-        role={undefined}
-        variant="contained"
-        tabIndex={-1}
-        startIcon={<CloudUploadIcon />}
-      >
-        Upload File
-        <input
-          type="file"
-          onChange={handleFileChange}
-          style={{
-            clip: "rect(0 0 0 0)",
-            clipPath: "inset(50%)",
-            height: 1,
-            overflow: "hidden",
-            position: "absolute",
-            bottom: 0,
-            left: 0,
-            whiteSpace: "nowrap",
-            width: 1,
-          }}
-        />
-      </Button>
-      {fileName && <Typography variant="body2">{fileName}</Typography>}
+      <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
+        <Button
+          component="label"
+          variant="outlined"
+          startIcon={<CloudUploadIcon />}
+          disabled={isUploading}
+          sx={{ flexGrow: 1 }}
+        >
+          {file ? "Change File" : "Select Thumbnail"}
+          <input
+            type="file"
+            hidden
+            accept="image/*"
+            onChange={handleFileChange}
+          />
+        </Button>
+
+        {file && !url && (
+          <Button
+            onClick={handleUpload}
+            variant="contained"
+            disabled={isUploading}
+          >
+            {isUploading ? "Uploading..." : "Upload"}
+          </Button>
+        )}
+      </Box>
+
+      {file && (
+        <Typography variant="caption" color="text.secondary" sx={{ mt: -1 }}>
+          Selected: {file.name}
+        </Typography>
+      )}
+
+      {isUploading && (
+        <Box sx={{ width: "100%", mt: 1 }}>
+          <LinearProgress variant="determinate" value={progress} />
+          <Typography variant="caption" sx={{ mt: 0.5, display: "block" }}>
+            {progress}% uploaded
+          </Typography>
+        </Box>
+      )}
+
+      {url && (
+        <Alert severity="success" sx={{ mt: 1 }}>
+          Thumbnail uploaded successfully!
+        </Alert>
+      )}
     </Box>
   );
 }
+
+import { Alert } from "@mui/material";

@@ -1,13 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import type { ChangeEvent } from "react";
 import type { SelectChangeEvent } from "@mui/material/Select";
-import { Timestamp } from "firebase/firestore";
+import { Timestamp, collection, doc } from "firebase/firestore";
 import { createCourse } from "@/actions/courses";
-
+import { db } from "@/config/firebaseConfig";
 import FileUploadButton from "@/components/FileUploadButton";
-
 import {
   TextField,
   FormControl,
@@ -39,6 +38,10 @@ type FormErrors = Partial<Record<keyof FormData, string>>;
 
 export default function CreateCoursePage() {
   const router = useRouter();
+
+  // Pre-generate a Firestore ID for the course so we can use it for Storage paths
+  const courseId = useMemo(() => doc(collection(db, "courses")).id, []);
+
   const [formData, setFormData] = useState<FormData>({
     title: "",
     category: "",
@@ -48,6 +51,7 @@ export default function CreateCoursePage() {
     startDate: "",
   });
 
+  const [thumbnailUrl, setThumbnailUrl] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -115,13 +119,13 @@ export default function CreateCoursePage() {
         promo: formData.isPromotion,
         seqNo: 0,
         lessonsCount: 0,
-        iconUrl: "", // TODO: Handle file upload
+        iconUrl: thumbnailUrl,
         ...(formData.isPromotion && {
           promoStartAt: Timestamp.fromDate(new Date(formData.startDate)),
         }),
       };
 
-      await createCourse(courseData);
+      await createCourse(courseData, courseId);
       setSubmitSuccess(true);
       setFormData({
         title: "",
@@ -168,7 +172,10 @@ export default function CreateCoursePage() {
                 Course Thumbnail
               </Typography>
 
-              <FileUploadButton />
+              <FileUploadButton
+                courseId={courseId}
+                onUploadComplete={setThumbnailUrl}
+              />
 
               <FormHelperText>
                 Upload a thumbnail for your course.
