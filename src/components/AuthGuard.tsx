@@ -11,11 +11,14 @@ interface AuthGuardProps {
 }
 
 export function AuthGuard({ children, adminOnly = false }: AuthGuardProps) {
-  const { isLoggedIn, user } = useUserStore();
+  const { isLoggedIn, isInitialising, user } = useUserStore();
   const router = useRouter();
   const [isAuthorized, setIsAuthorized] = useState(false);
 
   useEffect(() => {
+    // Wait for auth state to be initialized
+    if (isInitialising) return;
+
     // Check authentication
     if (!isLoggedIn) {
       router.replace("/login");
@@ -29,9 +32,9 @@ export function AuthGuard({ children, adminOnly = false }: AuthGuardProps) {
     }
 
     setIsAuthorized(true);
-  }, [isLoggedIn, user, adminOnly, router]);
+  }, [isLoggedIn, isInitialising, user, adminOnly, router]);
 
-  if (!isAuthorized) {
+  if (!isAuthorized || isInitialising) {
     return (
       <Container maxWidth="lg" sx={{ py: 6 }}>
         <Box sx={{ display: "flex", justifyContent: "center" }}>

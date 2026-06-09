@@ -12,8 +12,10 @@ interface User {
 
 interface UserState {
   isLoggedIn: boolean;
+  isInitialising: boolean;
   user: User | null;
   setUser: (user: User | null) => void;
+  setInitialising: (isInitialising: boolean) => void;
   logout: () => void;
 }
 
@@ -22,8 +24,10 @@ export const useUserStore = create<UserState>()(
     persist(
       (set) => ({
         isLoggedIn: false,
+        isInitialising: true,
         user: null,
-        setUser: (user) => set({ user, isLoggedIn: !!user }, false, "setUser"),
+        setUser: (user) => set({ user, isLoggedIn: !!user, isInitialising: false }, false, "setUser"),
+        setInitialising: (isInitialising) => set({ isInitialising }, false, "setInitialising"),
         logout: () => {
           try {
             signOut(auth).then(() => {
